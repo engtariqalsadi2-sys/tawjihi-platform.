@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِنَصَّة تَوْجِيهِي | رياضيات الفرع العلمي - فلسطين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand" onclick="navigate('dashboard')">
+        <span class="brand-badge">ت</span>
+        <div>
+          <strong>مِنَصَّة تَوْجِيهِي</strong>
+          <small>الفرع العلمي • الرياضيات</small>
+        </div>
+      </div>
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-route="dashboard">الرئيسية</button>
+        <button class="nav-btn" data-route="lessons">الدروس التفاعلية</button>
+        <button class="nav-btn" data-route="lab">مختبر المشتقة</button>
+        <button class="nav-btn" data-route="exams">بنك الأسئلة</button>
+        <button class="nav-btn" data-route="admin">لوحة المعلم</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-outline" onclick="toggleTutor()">🤖 المرشد الذكي</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Dashboard View -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero-card">
+        <div>
+          <span class="pill">المنهاج الفلسطيني الرسمي • الصف الثاني عشر</span>
+          <h1>رحلتك نحو العلامة الكاملة في رياضيات التوجيهي</h1>
+          <p>تعلم تفاعلي بخطوات منظمة، محاكاة بيانية للمشتقات والتكاملات، وبنك أسئلة سنوات سابقة مع مرشد ذكي فوري.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="navigate('lessons')">ابدأ التعلم الآن</button>
+            <button class="btn-ghost" onclick="navigate('exams')">تجربة اختبار موقوت</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span id="statCompleted">0</span>
+            <small>دروس مكتملة</small>
+          </div>
+          <div class="stat-box">
+            <span id="statScore">0%</span>
+            <small>متوسط الاختبارات</small>
+          </div>
+          <div class="stat-box">
+            <span>4</span>
+            <small>وحدات رئيسية</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-24">
+        <div class="card">
+          <h3>تقدمك الدراسي حسب الوحدة</h3>
+          <canvas id="progressChart" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3>خطة المذاكرة السريعة</h3>
+          <ul class="checklist" id="studyChecklist"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lessons View -->
+    <section id="view-lessons" class="view">
+      <div class="section-header">
+        <h2>الدروس التفاعلية (منهجية الـ 11 خطوة)</h2>
+        <p>اختر درساً لمتابعة الشرح التفاعلي مع التلميحات المتدرجة والحلول النموذجية.</p>
+      </div>
+      <div class="lessons-layout">
+        <aside class="lessons-sidebar" id="lessonsList"></aside>
+        <div class="card lesson-viewer" id="lessonViewer"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Lab View -->
+    <section id="view-lab" class="view">
+      <div class="section-header">
+        <h2>مختبر القاطع والمماس التفاعلي</h2>
+        <p>حرّك قيمة $h$ لملاحظة اقتراب ميل القاطع من ميل المماس عند $x_0$ للدالة $f(x) = x^2$.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <canvas id="derivativeCanvas" width="520" height="360"></canvas>
+        </div>
+        <div class="card lab-controls">
+          <div class="control-group">
+            <label for="x0Slider">نقطة التماس $x_0$: <strong id="x0Val">1.0</strong></label>
+            <input type="range" id="x0Slider" min="-2" max="2" step="0.1" value="1" />
+          </div>
+          <div class="control-group">
+            <label for="hSlider">التغير الأفقي $h$: <strong id="hVal">1.5</strong></label>
+            <input type="range" id="hSlider" min="0.05" max="2.5" step="0.05" value="1.5" />
+          </div>
+          <div class="metrics-grid">
+            <div class="metric">
+              <small>ميل القاطع $m_{sec}$</small>
+              <strong id="secSlope">0</strong>
+            </div>
+            <div class="metric highlight">
+              <small>ميل المماس $f'(x_0)$</small>
+              <strong id="tanSlope">0</strong>
+            </div>
+          </div>
+          <p class="hint-box" id="labFormula">كلما اقتربت $h$ من الصفر، اقترب ميل القاطع من $2x_0$.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exams View -->
+    <section id="view-exams" class="view">
+      <div class="section-header flex-between">
+        <div>
+          <h2>محاكي الاختبارات وبنك الأسئلة</h2>
+          <p>أسئلة اختيار من متعدد مصنفة حسب الوحدة والصعوبة.</p>
+        </div>
+        <div class="timer-pill">⏱ <span id="examTimer">10:00</span></div>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <select id="unitFilter" onchange="renderQuestions()">
+            <option value="all">جميع الوحدات</option>
+            <option value="التفاضل">التفاضل</option>
+            <option value="التكامل">التكامل</option>
+            <option value="المصفوفات">المصفوفات</option>
+          </select>
+          <button class="btn-primary" onclick="submitExam()">تصحيح الاختبار</button>
+          <button class="btn-outline" onclick="resetExam()">إعادة المحاولة</button>
+        </div>
+        <div id="questionsContainer" class="questions-list"></div>
+        <div id="examResult" class="result-banner" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- Admin / Teacher CMS View -->
+    <section id="view-admin" class="view">
+      <div class="section-header">
+        <h2>لوحة تحكم المعلم (CMS)</h2>
+        <p>أضف أسئلة جديدة مباشرة إلى بنك الأسئلة (تُحفظ محلياً في المتصفح).</p>
+      </div>
+      <div class="card">
+        <form id="addQuestionForm" class="cms-form">
+          <div class="form-row">
+            <label>الوحدة</label>
+            <select id="qUnit">
+              <option value="التفاضل">التفاضل</option>
+              <option value="التكامل">التكامل</option>
+              <option value="المصفوفات">المصفوفات</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>نص السؤال (يدعم صيغ LaTeX داخل $...$)</label>
+            <input type="text" id="qText" required placeholder="مثال: ما مشتقة الدالة $f(x) = 3x^2$؟" />
+          </div>
+          <div class="grid-2">
+            <div class="form-row"><label>الخيار 1</label><input type="text" id="opt0" required /></div>
+            <div class="form-row"><label>الخيار 2</label><input type="text" id="opt1" required /></div>
+            <div class="form-row"><label>الخيار 3</label><input type="text" id="opt2" required /></div>
+            <div class="form-row"><label>الخيار 4</label><input type="text" id="opt3" required /></div>
+          </div>
+          <div class="form-row">
+            <label>رقم الإجابة الصحيحة (1 إلى 4)</label>
+            <input type="number" id="qCorrect" min="1" max="4" value="1" required />
+          </div>
+          <button type="submit" class="btn-primary">إضافة السؤال للبنك</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- AI Tutor Drawer -->
+  <aside class="tutor-drawer" id="tutorDrawer">
+    <div class="tutor-header">
+      <strong>🤖 المرشد الذكي</strong>
+      <button class="close-btn" onclick="toggleTutor()">✕</button>
+    </div>
+    <div class="tutor-messages" id="tutorMessages">
+      <div class="msg bot">أهلاً بك! اسألني عن قواعد الاشتقاق، التكامل بالتعويض، أو المصفوفات.</div>
+    </div>
+    <form class="tutor-input" onsubmit="sendTutorMessage(event)">
+      <input type="text" id="tutorInput" placeholder="اكتب سؤالك هنا..." />
+      <button type="submit" class="btn-primary">إرسال</button>
+    </form>
+  </aside>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 مِنَصَّة تَوْجِيهِي — جميع الحقوق محفوظة. جاهز للرفع المباشر على أي استضافة ويب.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
